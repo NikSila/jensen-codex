@@ -10,7 +10,7 @@ const resource = {
 };
 const tool = {
   name: 'show_jensen_scene',
-  description: 'Open the Jensen Codex scene, which follows the model and reasoning level used for the latest local turn.',
+  description: 'Open the Jensen Codex scene only when explicitly requested. An open scene updates itself after local turns.',
   inputSchema: {
     type: 'object',
     properties: {},
@@ -27,7 +27,7 @@ const statusTool = {
   description: 'Read the most recent model and reasoning level from local Codex session metadata.',
   inputSchema: { type: 'object', additionalProperties: false },
   annotations: { readOnlyHint: true, openWorldHint: false },
-  _meta: { ui: { resourceUri: uri, visibility: ['app'] } },
+  _meta: { ui: { visibility: ['app'] } },
 };
 
 const read = (file) => readFile(new URL(file, import.meta.url), 'utf8');
@@ -41,7 +41,7 @@ async function answer(method, params) {
       return {
         protocolVersion: protocolVersions.includes(params.protocolVersion)
           ? params.protocolVersion : protocolVersions.at(-1),
-        serverInfo: { name: 'jensen-codex', version: '1.3.0' },
+        serverInfo: { name: 'jensen-codex', version: '1.3.1' },
         capabilities: { tools: {}, resources: {} },
       };
     case 'ping': return {};
