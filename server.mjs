@@ -11,7 +11,7 @@ const assets = new Map([
   ['/', ['public/index.html', 'text/html']],
   ['/style.css', ['public/style.css', 'text/css']],
   ['/main.js', ['public/main.js', 'text/javascript']],
-  ['/scene.js', ['public/scene.js', 'text/javascript']],
+  ['/scene.js', ['desktop/scene.mjs', 'text/javascript']],
   ['/xterm.css', ['node_modules/@xterm/xterm/css/xterm.css', 'text/css']],
   ['/xterm.js', ['node_modules/@xterm/xterm/lib/xterm.js', 'text/javascript']],
   ['/fit.js', ['node_modules/@xterm/addon-fit/lib/addon-fit.js', 'text/javascript']],

@@ -4,7 +4,18 @@
 
 ![Уровень High, Дженсен Хуанг и четыре участницы на сцене](preview.png)
 
-## Запуск
+## Плагин для Codex Desktop
+
+Один раз добавьте репозиторий в список источников и установите плагин. Нужен Node.js 22+. Команды ниже устанавливают плагин, сценка открывается в Desktop.
+
+```sh
+codex plugin marketplace add NikSila/jensen-codex --ref main
+codex plugin add jensen-codex@jensen-codex
+```
+
+Перезапустите приложение, откройте новый чат в Codex, выберите `@Jensen Codex` и попросите «Открой сценку с Хуангом». Можно сразу указать уровень, например «Открой сценку на High». Ползунок в карточке управляет иллюстрацией. Уровень reasoning модели выбирается отдельно в штатном меню Codex.
+
+## Браузерная версия для Codex CLI
 
 Нужны Git, Node.js 22+ с npm и установленный [Codex CLI](https://developers.openai.com/codex/cli/). Проверено на macOS с Codex CLI 0.163.0. Скин использует настройку `tui.terminal_title = ["reasoning"]`.
 

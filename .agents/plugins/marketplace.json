@@ -1,0 +1,6 @@
+{
+  "name": "jensen-codex",
+  "plugins": [
+    { "name": "jensen-codex", "source": { "source": "local", "path": "./desktop" } }
+  ]
+}

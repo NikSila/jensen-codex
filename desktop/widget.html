@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jensen Codex</title>
+<style>
+  :root { color-scheme: dark; font: 14px system-ui, sans-serif; color: #f0f3eb; }
+  body { margin: 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
+    gap: 20px; padding: 18px; border: 1px solid #394334; border-radius: 14px; background: #181c17; }
+  canvas { width: 100%; max-width: 290px; image-rendering: pixelated; }
+  h2 { margin: 0 0 12px; font-size: 19px; }
+  label { display: block; }
+  input { display: block; width: 100%; margin: 8px 0; accent-color: #b9f36a; }
+  output { color: #b9f36a; }
+  @media (max-width: 380px) { main { grid-template-columns: 1fr; gap: 12px; } }
+</style>
+<main>
+  <canvas width="216" height="160" role="img"></canvas>
+  <section>
+    <h2>Jensen Codex</h2>
+    <label for="level">Reasoning для сценки</label>
+    <input id="level" type="range" min="0" max="7" value="0">
+    <output for="level"></output>
+  </section>
+</main>
+<script type="module">
+/* SCENE_SCRIPT */
+
+const canvas = document.querySelector('canvas');
+const slider = document.querySelector('input');
+const output = document.querySelector('output');
+const names = ['Default', 'Minimal', 'Low', 'Medium', 'High', 'Extra high', 'Max', 'Ultra'];
+function render() {
+  const count = slider.valueAsNumber;
+  const label = names[count];
+  drawScene(canvas, count);
+  output.value = label + ' · женщин на сцене: ' + count;
+  slider.setAttribute('aria-valuetext', label);
+  canvas.setAttribute('aria-label', 'Дженсен Хуанг. Женщин на сцене: ' + count);
+}
+slider.addEventListener('input', render);
+render();
+
+if (parent !== window) {
+  const send = (payload) => parent.postMessage({ jsonrpc: '2.0', ...payload }, '*');
+  window.addEventListener('message', ({ source, data }) => {
+    if (source !== parent || data?.jsonrpc !== '2.0') return;
+    if (data.id === 'jensen-init' && data.result) {
+      send({ method: 'ui/notifications/initialized' });
+      new ResizeObserver(() => send({
+        method: 'ui/notifications/size-changed',
+        params: { height: document.querySelector('main').getBoundingClientRect().height },
+      })).observe(document.querySelector('main'));
+    }
+    if (data.method === 'ui/notifications/tool-result') {
+      const index = levels.indexOf(data.params?.structuredContent?.level);
+      if (index >= 0) { slider.value = index; render(); }
+    }
+  });
+  send({ id: 'jensen-init', method: 'ui/initialize', params: {
+    appInfo: { name: 'Jensen Codex', version: '1.0.0' },
+    appCapabilities: {},
+    protocolVersion: '2026-01-26',
+  } });
+}
+</script>
