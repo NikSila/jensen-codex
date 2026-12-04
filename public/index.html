@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jensen Codex</title>
+  <link rel="stylesheet" href="/xterm.css">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/xterm.js"></script>
+  <script defer src="/fit.js"></script>
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <main>
+    <aside aria-label="Сцена с Дженсеном Хуангом">
+      <header><h1>Jensen Codex</h1><p>Больше reasoning. Больше свита.</p></header>
+      <canvas id="scene" width="216" height="160" role="img"></canvas>
+      <div class="readout">
+        <div><span>REASONING</span><strong id="effort">—</strong></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+      </div>
+      <p class="hint">Уровень меняется в <kbd>/model</kbd></p>
+    </aside>
+    <section aria-label="Терминал Codex">
+      <div id="status" role="status">Подключение к Codex…</div>
+      <div id="terminal"></div>
+    </section>
+  </main>
+</body>
+</html>
