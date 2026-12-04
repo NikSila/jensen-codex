@@ -31,7 +31,7 @@ function answer(method, params) {
       return {
         protocolVersion: protocolVersions.includes(params.protocolVersion)
           ? params.protocolVersion : protocolVersions.at(-1),
-        serverInfo: { name: 'jensen-codex', version: '1.0.0' },
+        serverInfo: { name: 'jensen-codex', version: '1.1.0' },
         capabilities: { tools: {}, resources: {} },
       };
     case 'ping': return {};

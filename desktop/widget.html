@@ -13,6 +13,11 @@
   label { display: block; }
   input { display: block; width: 100%; margin: 8px 0; accent-color: #b9f36a; }
   output { color: #b9f36a; }
+  body[data-mode="fullscreen"] main { min-height: 100dvh; box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center;
+    border: 0; border-radius: 0; }
+  body[data-mode="fullscreen"] canvas { max-width: min(660px, 85vw); }
+  body[data-mode="fullscreen"] section { width: min(420px, 85vw); }
   @media (max-width: 380px) { main { grid-template-columns: 1fr; gap: 12px; } }
 </style>
 <main>
@@ -43,23 +48,28 @@ slider.addEventListener('input', render);
 render();
 
 if (parent !== window) {
+  const applyContext = (context) => {
+    if (context?.displayMode) document.body.dataset.mode = context.displayMode;
+  };
   const send = (payload) => parent.postMessage({ jsonrpc: '2.0', ...payload }, '*');
   window.addEventListener('message', ({ source, data }) => {
     if (source !== parent || data?.jsonrpc !== '2.0') return;
     if (data.id === 'jensen-init' && data.result) {
+      applyContext(data.result.hostContext);
       send({ method: 'ui/notifications/initialized' });
       new ResizeObserver(() => send({
         method: 'ui/notifications/size-changed',
         params: { height: document.querySelector('main').getBoundingClientRect().height },
       })).observe(document.querySelector('main'));
     }
+    if (data.method === 'ui/notifications/host-context-changed') applyContext(data.params);
     if (data.method === 'ui/notifications/tool-result') {
       const index = levels.indexOf(data.params?.structuredContent?.level);
       if (index >= 0) { slider.value = index; render(); }
     }
   });
   send({ id: 'jensen-init', method: 'ui/initialize', params: {
-    appInfo: { name: 'Jensen Codex', version: '1.0.0' },
+    appInfo: { name: 'Jensen Codex', version: '1.1.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   } });
