@@ -17,7 +17,9 @@ const tool = {
     additionalProperties: false,
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
-  _meta: { ui: { resourceUri: uri }, 'openai/outputTemplate': uri },
+  _meta: { ui: { resourceUri: uri }, 'openai/outputTemplate': uri,
+    'openai/ui': { preferredModelDisplayMode: 'fullscreen' },
+  },
 };
 
 const read = (file) => readFile(new URL(file, import.meta.url), 'utf8');
