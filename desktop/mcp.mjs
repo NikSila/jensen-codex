@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { levels } from './scene.mjs';
+import { readModel } from './model-state.mjs';
 
 const uri = 'ui://jensen-codex/scene.html';
 const resource = {
@@ -10,10 +10,10 @@ const resource = {
 };
 const tool = {
   name: 'show_jensen_scene',
-  description: 'Open the interactive Jensen Codex card. The optional initial level changes only the illustration.',
+  description: 'Open the Jensen Codex scene, which follows the model used for the last submitted prompt.',
   inputSchema: {
     type: 'object',
-    properties: { level: { type: 'string', enum: levels } },
+    properties: {},
     additionalProperties: false,
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
@@ -22,33 +22,40 @@ const tool = {
   },
 };
 
+const statusTool = {
+  name: 'read_jensen_model',
+  description: 'Read the most recent model recorded by the local Jensen Codex hook.',
+  inputSchema: { type: 'object', additionalProperties: false },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  _meta: { ui: { resourceUri: uri, visibility: ['app'] } },
+};
+
 const read = (file) => readFile(new URL(file, import.meta.url), 'utf8');
 const [template, scene] = await Promise.all([read('./widget.html'), read('./scene.mjs')]);
 const widget = template.replace('/* SCENE_SCRIPT */', () => scene);
 const protocolVersions = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'];
 
-function answer(method, params) {
+async function answer(method, params) {
   switch (method) {
     case 'initialize':
       return {
         protocolVersion: protocolVersions.includes(params.protocolVersion)
           ? params.protocolVersion : protocolVersions.at(-1),
-        serverInfo: { name: 'jensen-codex', version: '1.1.0' },
+        serverInfo: { name: 'jensen-codex', version: '1.2.0' },
         capabilities: { tools: {}, resources: {} },
       };
     case 'ping': return {};
-    case 'tools/list': return { tools: [tool] };
+    case 'tools/list': return { tools: [tool, statusTool] };
     case 'resources/list': return { resources: [resource] };
     case 'resources/templates/list': return { resourceTemplates: [] };
     case 'resources/read':
       if (params.uri === uri) return { contents: [{ ...resource, text: widget }] };
       break;
     case 'tools/call': {
-      const level = params.arguments?.level ?? 'default';
-      if (params.name !== tool.name || !levels.includes(level)) break;
+      if (params.name !== tool.name && params.name !== statusTool.name) break;
       return {
-        content: [{ type: 'text', text: 'Открыта карточка Jensen Codex.' }],
-        structuredContent: { level },
+        content: [{ type: 'text', text: 'Jensen Codex' }],
+        structuredContent: await readModel(),
       };
     }
     default: throw { code: -32601, message: 'Method not found' };
@@ -66,7 +73,7 @@ for await (const line of input) {
   }
   if (!request || !Object.hasOwn(request, 'id')) continue;
   const { id, method, params = {} } = request;
-  try { send({ id, result: answer(method, params ?? {}) }); } catch (error) {
+  try { send({ id, result: await answer(method, params ?? {}) }); } catch (error) {
     send({ id, error: { code: error.code ?? -32603, message: error.message } });
   }
 }

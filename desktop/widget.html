@@ -24,27 +24,21 @@
   <canvas width="216" height="160" role="img"></canvas>
   <section>
     <h2>Jensen Codex</h2>
-    <label for="level">Reasoning для сценки</label>
-    <input id="level" type="range" min="0" max="7" value="0">
-    <output for="level"></output>
+    <output aria-live="polite"></output>
   </section>
 </main>
 <script type="module">
 /* SCENE_SCRIPT */
 
 const canvas = document.querySelector('canvas');
-const slider = document.querySelector('input');
 const output = document.querySelector('output');
-const names = ['Default', 'Minimal', 'Low', 'Medium', 'High', 'Extra high', 'Max', 'Ultra'];
-function render() {
-  const count = slider.valueAsNumber;
-  const label = names[count];
+function render({ count = 0, model } = {}) {
+  const label = model ? model + ' · женщин на сцене: ' + count : 'Модель появится после отправки запроса';
+  if (output.value === label) return;
   drawScene(canvas, count);
-  output.value = label + ' · женщин на сцене: ' + count;
-  slider.setAttribute('aria-valuetext', label);
+  output.value = label;
   canvas.setAttribute('aria-label', 'Дженсен Хуанг. Женщин на сцене: ' + count);
 }
-slider.addEventListener('input', render);
 render();
 
 if (parent !== window) {
@@ -52,24 +46,37 @@ if (parent !== window) {
     if (context?.displayMode) document.body.dataset.mode = context.displayMode;
   };
   const send = (payload) => parent.postMessage({ jsonrpc: '2.0', ...payload }, '*');
+  let pollTimer;
+  let requestId = 0;
+  let pending;
+  function poll() {
+    if (pending && Date.now() - pending.at < 10000) return;
+    pending = { id: 'jensen-poll-' + ++requestId, at: Date.now() };
+    send({ id: pending.id, method: 'tools/call', params: {
+      name: 'read_jensen_model', arguments: {},
+    } });
+  }
+  window.addEventListener('pagehide', () => clearInterval(pollTimer));
   window.addEventListener('message', ({ source, data }) => {
     if (source !== parent || data?.jsonrpc !== '2.0') return;
     if (data.id === 'jensen-init' && data.result) {
       applyContext(data.result.hostContext);
       send({ method: 'ui/notifications/initialized' });
+      if (!pollTimer) pollTimer = setInterval(poll, 2000);
       new ResizeObserver(() => send({
         method: 'ui/notifications/size-changed',
         params: { height: document.querySelector('main').getBoundingClientRect().height },
       })).observe(document.querySelector('main'));
     }
     if (data.method === 'ui/notifications/host-context-changed') applyContext(data.params);
-    if (data.method === 'ui/notifications/tool-result') {
-      const index = levels.indexOf(data.params?.structuredContent?.level);
-      if (index >= 0) { slider.value = index; render(); }
+    if (data.method === 'ui/notifications/tool-result') render(data.params?.structuredContent);
+    if (pending && data.id === pending.id) {
+      pending = undefined;
+      if (data.result) render(data.result.structuredContent);
     }
   });
   send({ id: 'jensen-init', method: 'ui/initialize', params: {
-    appInfo: { name: 'Jensen Codex', version: '1.1.0' },
+    appInfo: { name: 'Jensen Codex', version: '1.2.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   } });
