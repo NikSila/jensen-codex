@@ -10,7 +10,7 @@ const resource = {
 };
 const tool = {
   name: 'show_jensen_scene',
-  description: 'Open the Jensen Codex scene only when explicitly requested. An open scene updates itself after local turns.',
+  description: 'Open the Jensen Codex scene only when explicitly requested. An open scene follows the recent Desktop model selection.',
   inputSchema: {
     type: 'object',
     properties: {},
@@ -24,7 +24,7 @@ const tool = {
 
 const statusTool = {
   name: 'read_jensen_model',
-  description: 'Read the most recent model and reasoning level from local Codex session metadata.',
+  description: 'Read the most recent model and reasoning choice saved locally by Codex Desktop.',
   inputSchema: { type: 'object', additionalProperties: false },
   annotations: { readOnlyHint: true, openWorldHint: false },
   _meta: { ui: { visibility: ['app'] } },
@@ -41,7 +41,7 @@ async function answer(method, params) {
       return {
         protocolVersion: protocolVersions.includes(params.protocolVersion)
           ? params.protocolVersion : protocolVersions.at(-1),
-        serverInfo: { name: 'jensen-codex', version: '1.3.1' },
+        serverInfo: { name: 'jensen-codex', version: '1.4.0' },
         capabilities: { tools: {}, resources: {} },
       };
     case 'ping': return {};

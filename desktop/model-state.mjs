@@ -1,9 +1,37 @@
 import { open, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { levels } from './scene.mjs';
 
-const sessionsRoot = join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'sessions');
+const codexHome = process.env.CODEX_HOME || join(homedir(), '.codex');
+const sessionsRoot = join(codexHome, 'sessions');
+const run = promisify(execFile);
+
+// This is Desktop's local history of model-picker selections. Its storage
+// format is internal, so fall back to completed turn metadata if unavailable.
+async function readDesktopSelection() {
+  const database = join(codexHome, '.codex-global-state.sqlite');
+  const query = `SELECT json_extract(value, '$[0].model') AS model,
+      json_extract(value, '$[0].reasoningEffort') AS effort
+    FROM settings
+    WHERE key = 'composer-recent-model-configurations-v1'
+      AND scope LIKE 'electron-owner-atoms:%'
+      AND json_valid(value)`;
+  try {
+    const { stdout } = await run('sqlite3', ['-readonly', '-json', database, query], {
+      timeout: 1000, maxBuffer: 16384, windowsHide: true,
+    });
+    const selections = stdout ? JSON.parse(stdout) : [];
+    if (selections.length !== 1) return;
+    const [{ model, effort }] = selections;
+    if (typeof model !== 'string' || !model || model.length > 200) return;
+    return { model, effort: levels.includes(effort) ? effort : 'default' };
+  } catch {
+    return undefined;
+  }
+}
 const tailLimit = 1024 * 1024;
 const contextRecord = /^\{[^\n]*?"type"\s*:\s*"turn_context"\s*,\s*"payload"\s*:/;
 
@@ -71,6 +99,8 @@ async function lastContext(file) {
 
 export async function readModel() {
   try {
+    const selection = await readDesktopSelection();
+    if (selection) return { ...selection, count: levels.indexOf(selection.effort) };
     const files = await recentFiles();
     const contexts = await Promise.all(files.map(({ file }) => lastContext(file)));
     const latest = contexts.reduce((best, context) =>
