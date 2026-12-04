@@ -10,7 +10,7 @@ const resource = {
 };
 const tool = {
   name: 'show_jensen_scene',
-  description: 'Open the Jensen Codex scene, which follows the model used for the last submitted prompt.',
+  description: 'Open the Jensen Codex scene, which follows the model and reasoning level used for the latest local turn.',
   inputSchema: {
     type: 'object',
     properties: {},
@@ -24,7 +24,7 @@ const tool = {
 
 const statusTool = {
   name: 'read_jensen_model',
-  description: 'Read the most recent model recorded by the local Jensen Codex hook.',
+  description: 'Read the most recent model and reasoning level from local Codex session metadata.',
   inputSchema: { type: 'object', additionalProperties: false },
   annotations: { readOnlyHint: true, openWorldHint: false },
   _meta: { ui: { resourceUri: uri, visibility: ['app'] } },
@@ -41,7 +41,7 @@ async function answer(method, params) {
       return {
         protocolVersion: protocolVersions.includes(params.protocolVersion)
           ? params.protocolVersion : protocolVersions.at(-1),
-        serverInfo: { name: 'jensen-codex', version: '1.2.0' },
+        serverInfo: { name: 'jensen-codex', version: '1.3.0' },
         capabilities: { tools: {}, resources: {} },
       };
     case 'ping': return {};

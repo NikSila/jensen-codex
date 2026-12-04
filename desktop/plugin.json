@@ -1,15 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jensen-codex",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Open a pixel-art Jensen Huang scene inside a Codex chat.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Jensen Codex",
-        "shortDescription": "Pixel-art Jensen Huang follows the last model used."
-      },
-      "hooks": "./hooks/hooks.json"
+        "shortDescription": "Pixel-art Jensen Huang follows the last local model and reasoning level."
+      }
     }
   }
 }
